@@ -141,9 +141,26 @@ def fingerprint_custom_css():
         path.write_text(text)
 
 
+def fingerprint_cv_download():
+    cv = Path("assets/cv/CV_denteh.pdf")
+    source = SITE / cv
+    if not source.is_file():
+        return
+
+    digest = hashlib.sha256(source.read_bytes()).hexdigest()[:12]
+    href = cv.as_posix()
+
+    for page in ("index.html", "cv.html"):
+        path = SITE / page
+        if path.is_file():
+            text = path.read_text()
+            path.write_text(text.replace(f'href="{href}"', f'href="{href}?v={digest}"'))
+
+
 def main():
     if not SITE.exists():
         return
+    fingerprint_cv_download()
     copy_extensionless_pages()
     remove_disabled_pages()
     strip_unused_bootstrap_icons()
