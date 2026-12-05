@@ -144,7 +144,7 @@
 </article>
 
 <article class="publication-item">
-  <h3>On the Estimation of Program Participation with Partial Validation</h3>
+  <h3>Estimating Program Participation with Partial Validation</h3>
   <p class="pub-authors">Augustine Denteh and <a href="https://www.nguimkeu.com/">Pierre Nguimkeu</a></p>
   <p class="pub-meta">2025 | Working paper</p>
   <div class="link-row"><a class="pill-link" href="https://arxiv.org/abs/2512.14616">arXiv</a></div>
