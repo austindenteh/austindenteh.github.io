@@ -39,8 +39,8 @@
             {"name": "Augustine Denteh"},
             {"name": "Helge Liebert", "url": "https://hliebert.github.io/about/"}
           ],
-          "year": "2025",
-          "venue": "Journal of the Royal Statistical Society Series A: Statistics in Society",
+          "year": "2026",
+          "venue": "Journal of the Royal Statistical Society Series A: Statistics in Society, 189(3), 1378-1427",
           "journal": "Journal of the Royal Statistical Society Series A: Statistics in Society",
           "abstract": "We provide new insights regarding the headline result that Medicaid increased emergency department (ED) use from the Oregon experiment. Using causal machine learning methods, we find meaningful heterogeneous impacts of Medicaid on ED use. The distribution of conditional treatment effects includes a wide range of negative and positive values, suggesting that the average effect masks substantial heterogeneity. A small group—about 14% of participants—in the right tail of the distribution drives the overall effect. We identify priority groups with economically significant increases in ED use based on demographics and previous utilization. Intensive margin effects are an important driver of increases in ED utilization.",
           "abstract_source": "https://doi.org/10.1093/jrsssa/qnaf114",
@@ -51,13 +51,13 @@
           ]
         },
         {
-          "title": "The Effect of Shortening High School Duration by One Year on Student Outcomes: Evidence from Ghana",
+          "title": "The Effect of Shortening High-School Duration by One Year on Student Outcomes: Evidence from Ghana",
           "authors": [
             {"name": "Augustine Denteh"},
             {"name": "Samuel Asare", "url": "https://www.cancer.org/research/acs-researchers/samuel-asare-bio.html"},
             {"name": "Bernardin Senadza", "url": "https://www.ug.edu.gh/economics/people/bernardin-senadza"}
           ],
-          "year": "2024",
+          "year": "2025",
           "venue": "The World Bank Economic Review, 39(4), 993-1017",
           "journal": "The World Bank Economic Review",
           "abstract": "In 2010, the government of Ghana shortened the duration of senior high school by one year. As a result of this policy, the 2009 and 2010 high-school entry cohorts experienced exogenously different years of education but took the same exit exam in 2013. Using nationwide administrative data on the two cohorts, we find that the one-year reduction in schooling substantially worsened performance in all subjects. The most economically significant declines occurred in two core subjects with the lowest historical pass rates—core mathematics and integrated science. Analysis by gender shows larger detrimental effects for female students in science, technology, engineering, and mathematics subjects. We also find suggestive evidence that the policy negatively impacted students in the long term.",
@@ -177,6 +177,20 @@
           ]
         },
         {
+          "title": "From Pre-Trends to Bounds: Robust Difference-in-Differences",
+          "authors": [
+            {"name": "Kyunghoon Ban"},
+            {"name": "Désiré Kédagni", "url": "https://sites.google.com/site/desirekedagni/"},
+            {"name": "Zhengrun Chen"},
+            {"name": "Augustine Denteh"}
+          ],
+          "year": "2026",
+          "venue": "Working paper",
+          "links": [
+            {"label": "arXiv", "url": "https://arxiv.org/abs/2211.06710"}
+          ]
+        },
+        {
           "title": "Immigration Enforcement and Hispanic Identity",
           "authors": [
             {"name": "Hussain Hadah", "url": "https://hussainhadah.com/"},
@@ -227,16 +241,6 @@
     {
       "label": "Works in Progress",
       "items": [
-        {
-          "title": "Robust Identification in Difference-in-differences Models",
-          "authors": [
-            {"name": "Kyunghoon Ban"},
-            {"name": "Desire Kedagni", "url": "https://sites.google.com/site/desirekedagni/"},
-            {"name": "Zhengrun Chen"},
-            {"name": "Augustine Denteh"}
-          ],
-          "venue": "Draft coming soon!"
-        },
         {
           "title": "Misreporting of Program Participation and its Consequences for the Estimates of SNAP's Effects on Food Insecurity",
           "authors": [

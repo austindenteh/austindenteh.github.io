@@ -27,7 +27,7 @@
 <article class="publication-item">
   <h3>Who Increases Emergency Department Use? New Insights from the Oregon Health Insurance Experiment</h3>
   <p class="pub-authors">Augustine Denteh and <a href="https://hliebert.github.io/about/">Helge Liebert</a></p>
-  <p class="pub-meta">2025 | <strong class="pub-journal">Journal of the Royal Statistical Society Series A: Statistics in Society</strong></p>
+  <p class="pub-meta">2026 | <strong class="pub-journal">Journal of the Royal Statistical Society Series A: Statistics in Society</strong>, 189(3), 1378-1427</p>
   <div class="link-row"><button class="pill-link abstract-toggle" type="button" aria-expanded="false" aria-controls="abstract-1-3">Abstract</button>
 <a class="pill-link" href="assets/papers/qnaf114.pdf">PDF</a>
 <a class="pill-link" href="https://doi.org/10.1093/jrsssa/qnaf114">DOI</a>
@@ -38,9 +38,9 @@
 </article>
 
 <article class="publication-item">
-  <h3>The Effect of Shortening High School Duration by One Year on Student Outcomes: Evidence from Ghana</h3>
+  <h3>The Effect of Shortening High-School Duration by One Year on Student Outcomes: Evidence from Ghana</h3>
   <p class="pub-authors">Augustine Denteh, <a href="https://www.cancer.org/research/acs-researchers/samuel-asare-bio.html">Samuel Asare</a>, and <a href="https://www.ug.edu.gh/economics/people/bernardin-senadza">Bernardin Senadza</a></p>
-  <p class="pub-meta">2024 | <strong class="pub-journal">The World Bank Economic Review</strong>, 39(4), 993-1017</p>
+  <p class="pub-meta">2025 | <strong class="pub-journal">The World Bank Economic Review</strong>, 39(4), 993-1017</p>
   <div class="link-row"><button class="pill-link abstract-toggle" type="button" aria-expanded="false" aria-controls="abstract-1-4">Abstract</button>
 <a class="pill-link" href="assets/papers/Denteh_Asare_Senadza_WBER.pdf">PDF</a>
 <a class="pill-link" href="https://doi.org/10.1093/wber/lhae046">DOI</a></div>
@@ -123,6 +123,13 @@
 </article>
 
 <article class="publication-item">
+  <h3>From Pre-Trends to Bounds: Robust Difference-in-Differences</h3>
+  <p class="pub-authors">Kyunghoon Ban, <a href="https://sites.google.com/site/desirekedagni/">Désiré Kédagni</a>, Zhengrun Chen, and Augustine Denteh</p>
+  <p class="pub-meta">2026 | Working paper</p>
+  <div class="link-row"><a class="pill-link" href="https://arxiv.org/abs/2211.06710">arXiv</a></div>
+</article>
+
+<article class="publication-item">
   <h3>Immigration Enforcement and Hispanic Identity</h3>
   <p class="pub-authors"><a href="https://hussainhadah.com/">Hussain Hadah</a> and Augustine Denteh</p>
   <p class="pub-meta">2026 | Working paper</p>
@@ -155,12 +162,6 @@
 ## Works in Progress
 
 <div class="publication-list">
-
-<article class="publication-item">
-  <h3>Robust Identification in Difference-in-differences Models</h3>
-  <p class="pub-authors">Kyunghoon Ban, <a href="https://sites.google.com/site/desirekedagni/">Desire Kedagni</a>, Zhengrun Chen, and Augustine Denteh</p>
-  <p class="pub-meta">Draft coming soon!</p>
-</article>
 
 <article class="publication-item">
   <h3>Misreporting of Program Participation and its Consequences for the Estimates of SNAP&#x27;s Effects on Food Insecurity</h3>
