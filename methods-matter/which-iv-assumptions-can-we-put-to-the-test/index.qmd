@@ -1,0 +1,412 @@
+---
+title: "Which instrumental variable assumptions can we test?"
+subtitle: "Understanding LATE, part 2"
+author: "Austin Denteh"
+date: "December 6, 2026"
+description: "One appealing feature of the heterogeneous IV model is that its assumptions may imply clear observable/testable (data) restrictions."
+draft: false
+body-classes: "methods-post methods-iv-assumptions"
+date-format: "MMMM D, YYYY"
+image: figures/iv-identification-three-cases.png
+open-graph: true
+twitter-card:
+  card-style: summary_large_image
+bibliography: references.bib
+link-citations: true
+format:
+  html:
+    embed-resources: false
+    html-math-method: mathml
+    toc: false
+    highlight-style: none
+    css: post.css
+    include-after-body: gif-controls.html
+    link-external-newwindow: true
+---
+
+::: {.post-crosslink}
+[Read on Substack](https://methodsmatter.substack.com/p/which-instrumental-variable-assumptions){.button}
+:::
+
+This post is a continuation of my instrumental variables (IV) model series. All the topics in the IV series are standalone ideas, but if you want a refresher of the basic IV ideas, do take a look at [Part 1 of this IV series](https://methodsmatter.substack.com/p/how-can-iv-identify-an-effect-for). [That post](https://methodsmatter.substack.com/p/how-can-iv-identify-an-effect-for) laid out 4 IV validity assumptions needed to identify the average treatment effect for compliers, or the local average treatment effect (LATE): independent instrument assignment, exclusion restriction, relevance and no defiers (or monotonicity). **Here, I want to ask a question that I believe doesn't get too much attention: can we test IV validity assumptions?**
+
+I want to set up our running example. Suppose a city wants to pilot a job training program. The question: does taking the program help people find work? The city runs a lottery for some **guaranteed training spots**. Think of these guaranteed spots as seats set aside for lottery winners who apply by the deadline. So, lottery winners still have to apply to claim their spot. People who lose the lottery can still apply for a **regular training spot** in the same program, subject to availability. Six months after the program ends, the city collects info on who has a job among everyone in the pilot, including the people who didn't take the training.
+
+Let's call winning the lottery a randomized offer of a guaranteed spot---this is our instrument in this context. How much does that help us to answer the city's research question? That is, **what's the effect of taking the training program on employment?** Let's assume the city cares about that effect for **compliers**---this is a big presumption on our part, but not uncommon in IV studies! Compliers are the people who would take the program if they won the lottery and go without it if they lost. For each of them, we want to compare employment at the same six-month follow-up with and without training. **The average of those differences is the so-called LATE.** Note LATE is in general different from an ATE or even an ATT.
+
+If the city cares about the LATE, then the researcher can use the heterogeneous effects IV framework of @imbens1994. Under its assumptions, IV delivers the LATE. If you have ever done an IV paper, you know that your paper is doomed if your first-stage F-statistic is below 10 or even less than 100 (see Lee et al. [2022](https://doi.org/10.1257/aer.20211063))! But even as a crude rule of thumb, the first-stage F-statistic is a beautiful gift to researchers---we can check for instrument strength in our data. 
+
+> However, this post is about the remaining IV validity assumptions: **why don't we equally worry about the other three assumptions?**  If we worry so much about not satisfying just one assumption (the relevance condition), **we should be terrified at the prospect of not satisfying three more of those assumptions!**
+
+Before I go any further, I'd like to take a quick detour and talk about one of the amazing econometricians of my 2018 PhD graduating "cohort," who has made some significant contributions to the IV literature. We didn't go to the same program, but I got to know [Désiré Kédagni](https://sites.google.com/site/desirekedagni/), when we were both on the job market. At the time, I was leaving Georgia State for a postdoc at Harvard, before moving to Tulane and now Davidson. Désiré went from Penn State to Iowa State and is now at UNC Chapel Hill. It's wild that we have both ended up in North Carolina! I have learned a great deal from Désiré, especially his crystal clear understanding of causal inference and his emphasis on robust identification. **Désiré is brilliant, and I keep learning more about robust identification from him.** Let me quickly add that one of Désiré's advisers, [Ismael Mourifié](https://sites.google.com/site/ismaelymourifie/), has contributed to the IV testing literature we'll talk about in this post! Just some amazing econometricians to know!!
+
+To quickly call out some of his works, Désiré's job market paper, *Identifying Treatment Effects in the Presence of Confounded Types*, published in the *Journal of Econometrics*, uses additional proxy information to bound treatment effects when the instrument is correlated with people's response types [@kedagni2023confounded]. His *Robust Identification in Randomized Experiments with Noncompliance* (2024), with Yi Cui and Huan Wu, considers identification under weaker IV assumptions [@kedagni2024noncompliance]. It is currently revise and resubmit at the *Journal of Applied Econometrics*. **Do take a look at [his work](https://sites.google.com/site/desirekedagni/research-papers). Many of Désiré's papers have direct implications for applied work.** I also have some ongoing DID work with Désiré that I hope to talk more about soon!
+
+
+Now, back to IV testing. Of the four IV validity assumptions, only the relevance condition can be directly checked in the data. There's no direct way to prove the validity of the remaining 3 assumptions using data. In a [previous post](https://methodsmatter.substack.com/p/when-should-economists-make-causal), I asked what evidence we could provide for the assumptions behind our causal claims.
+
+> **It's so cool that the IV validity assumptions can imply a specific restriction on the observed data that we can actually test. These are called "testable implications."** This is really cool---assumptions on unobservable quantities are able to generate a clear implication on the observed data! This does not happen often! But these tests rarely command the same attention that weak IV diagnostics do in empirical work! I am subjecting myself to the same criticism because I didn't apply these tests to [my recent JRSS-A IV paper with Helge Liebert](https://doi.org/10.1093/jrsssa/qnaf114) using the Oregon experiment data. 
+
+
+> If you are in a hurry, **the first-stage F-statistic tells us how strong the instrument is, but it can't help provide a defense of the other 3 IV validity assumptions.**  We'll see a cool set of results that those other 3 IV assumptions jointly imply some restrictions on the observed data that can be tested, usually called a "testable implication." We'll illustrate all these via simulations.
+>
+> We'll also see a subtle case where we can give the researcher two data generation processes (populations) that result in exactly the same observed data. Indeed, the IV estimand will be the same in both populations. But we'll ensure the IV assumptions hold in one population, where the IV estimand delivers the true LATE. In the other population, the assumptions fail and the LATE is different. This case will represent a failure of identification, where nothing in those observed data can tell the researcher if their IV estimator recovers the true LATE or not. This would be a humbling admission of the limits of causal assumptions and testing.
+>
+> And of course, there's also the issue of sampling uncertainty, where we might miss a violation that is there, or reject when the population satisfies the restrictions. That is why we need a statistical test. **Still, we should definitely use the available IV tests, in addition to the routine high F-statistic that currently dominates applied IV work.**
+
+## What does testing a "testable implication" mean?
+
+::::: {.testing-island-layout}
+:::: {.testing-island-discussion}
+Before we go on, I have been thinking about whether it would help to separate testing into two categories: (1) tests about things we cannot observe, such as a causal effect, and (2) tests about things we can observe, such as a pattern in the data. 
+
+When we test whether a treatment effect is zero, we are usually maintaining the identifying assumptions needed to even identify the causal effect. **For the IV tests we'll discuss here, we first try to derive certain data restrictions that follow from the assumptions. Then we will check whether the observed data actually contradict those restrictions or not.**
+
+Maybe a better term for **testable implications** should be **verifiable implications**. But this may make people over-confident if they "pass" these tests because even verifying an implied observable implication would not necessarily verify the underlying assumptions. Kitagawa [-@kitagawa2015] calls IV validity tests a "refutable but nonverifiable hypothesis." This is because the **observable/testable restriction** and the **causal assumptions** that imply it are different things! OK, let's just set things up and see it in action! 
+::::
+
+::: {.island-snapshot .island-snapshot-checks}
+[![](figures/island-6-observable-implications.png){fig-alt="Island 6 from Post 3's framework: observable implications and model and assumption validation checks. Tests can challenge the model and assumptions; nonrejection means no contradiction was detected, not that the assumptions were verified."}](https://methodsmatter.substack.com/p/when-should-economists-make-causal)
+
+*Island 6 from [Post 3](https://methodsmatter.substack.com/p/when-should-economists-make-causal).*
+:::
+:::::
+
+
+
+## So, how long have these kinds of IV testable implications been around?
+
+@kitagawa2015 notes that "no test procedure has been proposed to empirically diagnose IV validity." **So, yes, since @kitagawa2015.** But the population restrictions have older roots in Balke and Pearl [-@balke1997] and Heckman and Vytlacil [-@heckman2005]. Pearl [-@pearl1995] also derived inequalities for a model allowing defiers. **@mourifie2017 test the same LATE restrictions as Kitagawa with a different procedure.** In this post, **we will follow the spirit of these testable implications for a binary instrument, binary treatment, and binary outcome.**[^continuous-instruments]
+
+[^continuous-instruments]: @kitagawa2015 considers multivalued discrete instruments. For a continuous instrument approach with additional specifications, see [Mao, Sant'Anna and Song (2026)](https://psantanna.com/files/MSS2026.pdf).
+
+
+## First, let's maintain that the IV validity assumptions hold
+
+Back to the city's pilot program. Let $Z$ be the instrument. If you win the lottery ($Z=1$), you can get a guaranteed training spot by applying. If you lose ($Z=0$), you can apply for a regular spot. In either instrument group, $D=1$ means you actually take the training program and $D=0$ means you don't take the program. At the six-month follow-up, $Y=1$ means you have a job and $Y=0$ means you don't.
+
+As we have done before, let the potential treatments $D(0)$ and $D(1)$ describe whether a person would take the training program if they lost the lottery and if they won it, respectively. Under the exclusion restriction, $Y(0)$ and $Y(1)$ are potential employment outcomes without and with training, respectively. **The researcher observes only the choice and outcome that actually occur.** The other choices and outcomes remain potential/counterfactual (i.e., they are missing from the observed data, which is what's commonly referred to as the fundamental problem of causal inference). 
+
+## World 1: Assumptions hold
+
+Let's start with a version of the pilot where all four IV assumptions hold. Call this case **"World 1: Assumptions hold."** Each person has a $0.5$ chance of winning the lottery. Winning can affect employment only by changing who takes the training program. Some people would take the training program through regular enrollment if they lost and would still take it if they won (always-takers). Nobody who would take the training program if they lost drops out because they win (no defiers). Some people would go without the training program whether they won or lost the lottery (never-takers). Others take it only if they win---those are the compliers, and they give us a first stage. In this simulated population we set $Y(0)=0$ for everyone, so nobody would have a job at the six-month follow-up without training. This is just a harmless simplification in the DGP.
+
+Here are the other choices in simulating World 1, expressed per 100 people in the population:
+
+| Type | People per 100 | Employment outcomes if they receive training |
+|:---:|:---:|:---:|
+| Always-takers | 45 | 10 employed; 35 not employed |
+| Compliers | 30 | 10 employed; 20 not employed |
+| Never-takers | 25 | All 25 not employed |
+
+*Table 1. Input choices for the World 1 (Assumptions hold) DGP, including the counterfactual outcomes the researcher would not usually observe.*
+
+## What restrictions on the observed data do the IV assumptions imply?
+
+What are the testable impliations? Before we answer this important question, recall our goal is to estimate the LATE---ATE for compliers. Let $C=\{D(1)>D(0)\}$ denote those compliers. The LATE is just the difference between two employment probabilities:
+
+$$
+\mathrm{LATE}=P(Y(1)=1\mid C)-P(Y(0)=1\mid C).
+$$ {#eq-late-target}
+
+> **To derive the data restriction (testable implication), we ask: (1) among compliers, what share would be employed if they took the training? This is the first term in the equation (1) above. Also, (2) what share of comopliers would be employed if they went without training? This is also the second term in equation (1) above.** Remember the researcher only observes $Y,D,Z$, and doesn't see type labels in Table 1 and the other counterfactual choices and outcomes in the data. So, answering these questions will take some clever/well-known use of assumptions (aka making an identification argument). 
+
+### Implication 1: From no offer (Z=0) to offer (Z=1), the change in the employed-and-trained share must be nonnegative
+
+Let's start with the first probability, $P(Y(1)=1\mid C)$, the **share of compliers** who will be employed if their treatment status was externally set to 1 (the share of compliers who will be employed-if-trained). But we can never tell who exactly is a complier in the data, so how the heck do we compute this share? We'll rely on the identifying power of assumptions. We'd see that as we work to estimate the **employed-if-trained share among compliers**, we can switch to look at the **employed-if-trained** share among the **whole population**. And as we do this switch, we will arrive at our testable implication. 
+
+If the researcher knew everyone's type and potential employment outcomes, they could just count the compliers who would be **employed-if-trained** and divide by the number of compliers to get $P(Y(1)=1\mid C)$. Well, this is not actually feasible. But we can express both counts as shares of the **whole population** before we even divide. Alright, all this just means we can express $P(Y(1)=1\mid C)$ as:
+
+$$
+P(Y(1)=1\mid C)=\frac{P(Y(1)=1,C)}{P(C)}.
+$$ {#eq-employed-and-trained-1}
+
+The comma in $P(Y(1)=1,C)$ means "and." The numerator picks up a **complier** who would be **employed-if-trained**, out of the **whole population**. The bar in $P(Y(1)=1\mid C)$ means "among." This picks up the **employed-if-trained** folks among **compliers**. Do you see the RHS has switched to population denominators? We still care about the **employed-if-trained** people but wrt to a different population---the whole population. All this is still in counterfactual land, hence the **employed-if-trained** language. 
+
+But we are making progress towards estimating $P(Y(1)=1\mid C)$. Now, we just need the two numbers on the RHS of equation (2). The numerator is the share of the whole population who are compliers and would be **employed-if-trained**. The denominator is the share of the whole population who are compliers.
+
+> **This is going somewhere.** We started by asking about employment *among compliers*. Then we write that share as a ratio, which gives us a numerator that is a share of the *whole population*. **If we can write the counterfactual numerator, $P(Y(1)=1,C)$, as an observable difference we can calculate from data, then that observed difference has to be nonnegative too.** That's the testable implication the IV assumptions buy us! **On the way to LATE, we get a testable data restriction!**
+
+::: {.reaction-gif}
+![](media/kronk.gif){.reaction-media width=320 fig-alt="Kronk smiles and says, Oh yeah, it's all coming together."}
+:::
+
+
+Let's try to break down the numerator on the RHS of equation (2). Among people who would be **employed-if-trained**, the no-defiers assumption means that everyone who would train without an offer would also train with one. Subtracting the no-offer training share from the with-offer training share leaves the share of the whole population who are compliers and would be employed if trained.[^numerator-breakdown]
+
+$$
+\begin{aligned}
+&\underbrace{P(Y(1)=1,C)}_{\substack{\text{share of the whole population who are}\\\text{compliers and would be employed if trained}}}\\
+&\qquad=
+\underbrace{P\{Y(1)=1,D(1)=1\}}_{\text{always-takers and compliers}}
+-
+\underbrace{P\{Y(1)=1,D(0)=1\}}_{\text{always-takers}}
+&&\text{(no defiers)}
+\end{aligned}
+$$ {#eq-trained-observable-numerator}
+
+![](figures/complier-share-subtraction.png){fig-alt="Two nested-set diagrams under no defiers. Among people who would be employed if trained, the with-offer training share minus the no-offer training share removes always-takers. Among people who would be employed without training, the no-offer untrained share minus the with-offer untrained share removes never-takers. In each case the remainder is the share of the whole population who are compliers and would be employed under that training status."}
+
+*Figure 1. The left panel shows the subtraction in equation (3). The right panel previews Implication 2 (below), where never-takers are subtracted and the order of the offer groups reverses.*
+
+[^numerator-breakdown]: Equation (3) rewrites the numerator in equation (2) as the difference between two whole-population shares defined using potential outcomes and potential training choices.
+
+    1. Count the people with $Y(1)=1$ and $D(1)=1$, who would be employed-if-trained and would train with an offer. This group includes **always-takers and compliers** who would be employed under training.
+    2. Count the people with $Y(1)=1$ and $D(0)=1$, who would be employed if trained and would train without an offer. This count gives us the **always-takers**. 
+
+    We divide both counts by the size of the whole population to express them as shares. To get $P(Y(1)=1,C)$, the numerator in equation (2), subtract the second share from the first and we get the **share of the whole population** who are compliers and would be employed-if-trained. 
+    
+Equation (3) is the closest we have come to estimating anything from data, but **how do we get the two shares subtracted on the RHS from the data?** This is where we need an identification argument.
+
+- **No defiers.** Always-takers appear in both counts and cancel.
+- **Random assignment.** In the population, both offer groups have the same joint distribution of potential outcomes and potential training choices. So to find the share of the whole population with $Y(1)=1$ and $D(z)=1$, we can look at the share with those characteristics in the group assigned $Z=z$.
+- **Exclusion.** In the group assigned $Z=z$, the people with $D(z)=1$ are the people we see training. Exclusion says the offer affects employment only through training, so for these trainees we see $Y=Y(1)$. We can therefore count the people who both train and are employed and divide by everyone in that offer group. 
+
+So, the identification argument ensures that we finally get to express $P(Y(1)=1,C)$ from equation (2) using data as: 
+
+$$
+\begin{aligned}
+&\underbrace{P(Y(1)=1,C)}_{\substack{\text{share of the whole population who are}\\\text{compliers and would be employed if trained}}}\\
+&\qquad=
+\underbrace{P\{Y(1)=1,D(1)=1\}}_{\text{always-takers and compliers}}
+-
+\underbrace{P\{Y(1)=1,D(0)=1\}}_{\text{always-takers}}
+&&\text{(no defiers)}\\
+&\qquad=
+P(Y=1,D=1\mid Z=1)-P(Y=1,D=1\mid Z=0)
+&&\text{(random assignment and exclusion)}\\
+&\qquad\geq 0.
+\end{aligned}
+$$ {#eq-trained-observable-restriction}
+
+**So we can now calculate the numerator in equation (2) from the data based on equation (4).**
+
+:::::: {.iv-equation-recap role="group" aria-label="What the IV assumptions imply in equation (4)"}
+[Equation (4)]{.iv-equation-kicker}
+
+**What the IV assumptions imply**
+
+::::: {.iv-equation-flow}
+::: {.iv-equation-counterfactual}
+**Counterfactual share**
+
+$P(Y(1)=1,C)$
+
+Share of the whole population who are compliers and would be employed if trained. A share is always nonnegative.
+:::
+
+::: {.iv-equation-bridge}
+[=]{.iv-equation-sign aria-hidden="true"} [Equal under these identification assumptions]{.iv-equation-bridge-note}
+
+[Random assignment]{.iv-equation-premise} [Exclusion]{.iv-equation-premise} [No defiers]{.iv-equation-premise}
+:::
+
+:::: {.iv-equation-observed}
+**Refutable implied restriction in the observed data**
+
+::: {.iv-observed-comparison}
+[$P(Y=1,D=1\mid Z=1)$]{.iv-equation-offer}
+[−]{.iv-equation-minus}
+[$P(Y=1,D=1\mid Z=0)$]{.iv-equation-no-offer}
+[$\geq 0$]{.iv-equation-bound}
+:::
+
+In the population, the share who both trained and were employed must be at least as high in the offer group as in the no-offer group.
+::::
+:::::
+::::::
+
+> **Let's pause here for a second.** Equation (4) tells us what the data have to look like under those 3 IV identifying assumptions. **The share of people who both trained and were employed must be at least as high in the offer group ($Z=1$) as in the no-offer group ($Z=0$).** If that share is lower in the offer group in the population, at least one of the assumptions must be violated!
+
+::: {.reaction-gif .implication-celebration}
+![](media/carlton-will-celebrate.gif){.reaction-media width=280 fig-alt="Carlton and Will dance in their pajamas while sitting side by side on a couch."}
+
+:::
+
+> **What if we find a contradiction (i.e., we reject the null)?** The null we're testing says the true population difference in equation (4) is zero or positive. If the test rejects, we have evidence that at least one of random assignment, exclusion, and no-defiers fails. The test doesn't tell us the culprit.
+>
+> **And if we don't reject?** All we can say from this check is that we haven't detected a contradiction of this inequality. Maybe the sample is too noisy to detect the contradiction. Or maybe the inequality holds in the population even though one of the assumptions fails. We'll build exactly that second case below.
+
+> **Think back to the DID pre-trends graph, which is NOT a testable implication of DID assumptions.** Even with no anticipation, post-treatment parallel trends can hold while the groups are trending apart before treatment. Pre-trends are not necessarily a contradiction of parallel trends in the post period. [See my first post](https://methodsmatter.substack.com/p/why-are-your-pre-trends-always-parallel).
+
+
+### Does the implication 1 we just derived hold in World 1? Yes!
+
+**Let's see what this comparison in equation (4) looks like for the people in Table 1, where the IV assumptions hold.** First, let's count **per 100 people in each instrument level**. Among lottery losers ($Z=0$), only the 45 always-takers take the training program, through regular enrollment. We simulated 10 of them to be employed under training and 35 not employed. Among lottery winners ($Z=1$), the always-takers contribute those same numbers and 30 compliers join them. Of the new trainees, 10 are employed and 20 are not.
+
+**So the employed-and-trained share rises from $.10$ to $.20$**, and the trained-and-not-employed share rises from $.35$ to $.55$. **The first difference, $.20-.10=.10$, is our numerator in equation (2)**. Overall take-up rises from 45 to 75 per 100. With no defiers, that increase gives us the denominator, 30 compliers per 100. Dividing gives the employment probability if trained **among compliers**.
+
+$$
+P(Y(1)=1\mid C)=\frac{10/100}{30/100}=\frac{10}{30}=\frac{1}{3}.
+$$
+
+![](figures/world-1-employment-restriction.png){fig-alt="World 1. Among all people in each offer group, the trained-and-not-employed share rises from 0.35 to 0.55 and the trained-and-employed share rises from 0.10 to 0.20."}
+
+*Figure 2. Implication 1 in World 1. Both pairs of bars count trained people ($D=1$) as shares of everyone in each instrument group. The left pair shows trained people who are not employed and the right pair shows trained-and-employed people. Both shares rise when we go from $Z=0$ to $Z=1$.*
+
+### Implication 2: From no offer (Z=0) to offer (Z=1), the change in the employed-and-untrained share must be nonpositive
+
+Now what about employment **without** training? Start with the second probability in equation (1), $P(Y(0)=1\mid C)$. As before, we can write it as $P(Y(0)=1,C)/P(C)$. The numerator is the share of the **whole population** who are compliers and would be **employed-if-not-trained**.
+
+By analogy, we get
+
+$$
+\begin{aligned}
+&\underbrace{P(Y(0)=1,C)}_{\substack{\text{share of the whole population who are}\\\text{compliers and would be employed without training}}}\\
+&\qquad=
+\underbrace{P\{Y(0)=1,D(0)=0\}}_{\text{never-takers and compliers}}
+-
+\underbrace{P\{Y(0)=1,D(1)=0\}}_{\text{never-takers}}
+&&\text{(no defiers)}\\
+&\qquad=
+P(Y=1,D=0\mid Z=0)-P(Y=1,D=0\mid Z=1)
+&&\text{(random assignment and exclusion)}\\
+&\qquad\geq 0.
+\end{aligned}
+$$ {#eq-untrained-observable-restriction}
+
+So, under the IV identifying assumptions, the **employed-and-untrained** share must be at least as high in the **no-offer group ($Z=0$)** as in the **offer group ($Z=1$).**
+
+Look at the right pair in Figure 3. In World 1 we set $Y(0)=0$ for everyone, so both bars are zero. That is one way for the restriction to hold. On the left, the **not-employed-and-untrained** share falls by $.30$. The 30 compliers per 100 people all start on that side of the comparison and leave it when they get an offer.
+
+![](figures/world-1-untrained-employment-restriction.png){fig-alt="World 1. Among all people in each offer group, the not-employed-and-untrained share falls from 0.55 to 0.25 with an offer. The employed-and-untrained share is 0.00 in both groups."}
+
+*Figure 3. Implication 2 in World 1. When we go from $Z=0$ to $Z=1$, the not-employed-and-untrained share falls from .55 to .25, and the employed-and-untrained share stays at zero.*
+
+
+
+## What if some IV assumptions do not hold? How does this impact the testable implication?
+In World 1 above, all our IV assumptions hold and we see that the testable implications do hold up in the observed population. But what if some assumptions do not hold? **Let's pick on the no-defiers assumption and let's add defiers back into the population while keeping independent instrument assignment, exclusion, and the same first stage of $.30$. In the table below, we consider scenarios where the no-defiers assumption fails by inrtroducing two new worlds: World 2 and World 3.**
+
+::: {.worlds-summary}
+| World | No defiers? | What the data show |
+|:---:|:---:|:---:|
+| **1. Assumptions hold** | Yes | All restrictions hold. IV recovers LATE. |
+| **2. Assumptions fail with a contradiction** | No, 10% defiers | A restriction fails in the data |
+| **3. Assumptions fail without a contradiction** | No, 10% defiers | Same data as World 1, different LATE. |
+:::
+
+## World 2: Assumptions fail with a contradiction
+
+In World 2, let's make 40% of people compliers, 35% always-takers, 15% never-takers, and 10% defiers. How could defiers show up here? Suppose some winners misread the notice informing them they won, and think they've already been enrolled. They will miss the application deadline and not take the training program. Had they lost, they would have probably applied on time and taken a regular spot.
+
+Everyone would be unemployed without training. Per 100 people, 8 compliers and all 10 defiers would be employed if trained. No always-takers or never-takers would be employed under training.
+
+Among lottery losers, the 10 employed defiers train through regular enrollment. Among lottery winners, the defiers miss the training program and the 8 employed compliers take up the guaranteed spots. **The difference in the employed-and-trained shares is**
+
+$$
+0.08-0.10=-0.02.
+$$
+
+![](figures/world-2-employment-restriction.png){fig-alt="World 2. The trained-and-employed share falls from 0.10 without an offer to 0.08 with an offer."}
+
+*Figure 4. In World 2, the trained-and-employed share falls from .10 to .08, even though the first stage is the same .30 as in World 1.*
+
+**We cannot have minus 2% of a population in that group!** The IV estimand is $-.02/.30=-1/15$, yet the true LATE is $.08/.40=.20$. **We know no-defiers is the failed assumption because we simulated defiers into this World 2** and kept the other assumptions. That negative difference tells us the IV assumptions cannot all hold in this population. A rejection gives them evidence against the assumptions taken together, although they won't know it's no-defiers that failed. 
+
+::: {.reaction-gif}
+![](media/premature-celebration.gif){.reaction-media width=320 fig-alt="Michael Scott smiles and gestures in celebration."}
+
+*The first stage passed, but we may have celebrated too soon!*
+:::
+
+
+## But what if all the population inequalities look good in the data? Look at World 3, where assumptions fail, but without a contradiction in the data
+
+Consider a new DGP, which is World 3. We will build World 3 from World 2. Keep the same mix of response types, including the 10% defiers. **Let's change just one thing: of the 40 compliers per 100 people, make 20 employed if trained instead of 8. That one change makes World 3 look exactly like World 1 in the observed data**. In each offer group, the shares in all four combinations of employment and training match.
+
+The people taking up training differ between Worlds 1 and 3, even though take-up stays at 45% without an offer and 75% with one. In World 1, the employed trainees are 10 always-takers in both groups, plus 10 compliers with an offer. In World 3, they are 10 defiers without an offer and 20 compliers with one.
+
+See the table below showing some observed population distribution of variables. The interesting thing here is that, this exact distribution of variables holds in populations generated separately by the World 1 and World 3 DGPs. **Let's pay attention to what's going on in Table 2. Table 2 shows two different underlying populations (i.e., different people and types of people) with the same distribution of observed variables.** 
+
+> That is, one researcher's data has the exact population shares from World 1 and another researcher's data has the shares from World 3, and **both lead to the same values in every cell in Table 2.** Their underlying populations differ in the mix of response types. Within each instrument level, the joint distribution of employment and training is the same in both populations. Both worlds 1 and 3 also offer training to 50% of people, so the **full joint distribution of employment, training, and offer status is identical.**
+
+| Observed outcome and treatment | No offer: $Z=0$ | Offer: $Z=1$ |
+|:---:|:---:|:---:|
+| Not employed and not participating | 55% | 25% |
+| Not employed and participating | 35% | 55% |
+| Employed and not participating | 0% | 0% |
+| Employed and participating | 10% | 20% |
+
+*Table 2. Each column is a whole instrument group and sums to 100%. Both Worlds 1 and 3 produce this entire table.*
+
+Why does World 3 get through and show no contradiction? We still have random assignment and exclusion, so the always-takers cancel in the employed-and-trained comparison. The offer brings in compliers who would be employed if trained and takes out defiers who would be employed if trained. Subtracting gives the following differences per 100 people in the whole population.
+
+$$
+\text{World 2}\quad 8 - 10 = -2
+\qquad
+\text{World 3}\quad 20 - 10 = 10.
+$$
+
+Now look at the two untrained rows. We subtract the offer group from the no-offer group, so the never-takers cancel and we again get compliers minus defiers. Everyone would be unemployed without training, so the employed row gives $0-0=0$ and the unemployed row gives $40-10=30$ per 100 people in both worlds.
+
+**Per 100 people overall, we only needed 10 compliers who would be employed if trained for the contradiction to disappear.** With everything else held fixed, any number from 10 to 40 makes all four restrictions hold. We picked 20 so that World 3 would reproduce the full table for World 1.
+
+And the first stage? In Worlds 2 and 3, 45% take the program without an offer and 75% take it with one. The first stage is $.30$ in both worlds, and the usual first-stage F-statistic has the same distribution in studies with the same sample size and sampling design.
+
+Read Table 2 from no offer to offer. Both trained shares rise, while the untrained shares fall or stay the same. **All four observable restrictions hold.** Both Worlds 1 and 3 have the same Wald estimand:
+
+$$
+\beta_W=\frac{0.20-0.10}{0.75-0.45}=\frac13.
+$$
+
+**But the true LATE is $10/30=1/3$ in World 1 and $20/40=1/2$ in World 3.** This is because of defiers in World 3 who enter the Wald estimand with the opposite sign:
+
+$$
+\beta_W=\frac{0.40(1/2)-0.10(1)}{0.40-0.10}=\frac13.
+$$
+
+![](figures/same-observables-different-worlds.png){fig-alt="One shared observed distribution can come from two populations/DGPs. In World 1, the assumptions hold and the true LATE is one third. In World 3, the no-defiers assumption fails and the true LATE is one half. Both produce the same observed probabilities and Wald estimand of one third."}
+
+*Figure 5. The observed distribution and IV estimand agree across World 1 and World 3, but their actual LATE differs because the no-defiers assumption is violated in World 3.*
+
+**Suppose you only see Table 2.** What would you report as LATE? You have an identification problem. Multiple DGPs are consistent with the full distribution of observed variables in the population. Kitagawa's Proposition 1.1 explains what we learn when the full set of restrictions holds in this setting: **at least one potential outcome DGP satisfies the assumptions and produces the observed distribution** [@kitagawa2015]. 
+
+Because we simulated both populations, we know that World 1 satisfies the assumptions and that World 3 has defiers. Both worlds produce the same distribution of observed variables. **Table 2 alone cannot tell us which world generated the data.** This is an identification problem we discussed on [Island 4 in Post 3](https://methodsmatter.substack.com/p/when-should-economists-make-causal) and illustrated with DID in [Post 1](https://methodsmatter.substack.com/p/why-are-your-pre-trends-always-parallel). **This identification problem example is one more reason researchers ought to be a bit humble about the limits of their assumptions in achieving identification.**
+
+![](figures/iv-identification-three-cases.png){fig-alt="Three cases for the binary IV model. Worlds 1 and 3 satisfy all four observable restrictions and share the same observed distribution and Wald estimand of one third. Only World 1 satisfies all the assumptions. Its true LATE is one third, compared with one half in World 3. World 2 violates a population restriction and has a Wald estimand of minus one fifteenth and a true LATE of one fifth."}
+
+*Figure 6. Each world illustrates one of the three cases for the assumptions and population restrictions in this binary IV model. The blue outline encloses the worlds where all four population restrictions hold.*
+
+What should the researcher go back and look for if they're worried about defiers? A bit hard to say, but this could be a case of looking into whether you can still identify LATE without the no-defiers assumption. There's also a question the city can still answer. **What did winning the lottery do to employment?** This is the intent-to-treat parameter that could be an effect it may care about in its own right.
+
+::: {.reaction-gif}
+![](media/same-picture.gif){.reaction-media width=340 fig-alt="Pam says, They're the same picture."}
+
+*Same observed data. Different causal effects. Not a good place to be. Be humble.*
+:::
+
+## The contradictions are "population" contradictions. We still need to use a sample to detect them. 
+
+In World 2, the employed-and-trained share really does fall by two percentage points in the population. A researcher usually just has access to a sample, where that difference could be smaller or even go the other way. Now think back to World 3. All four restrictions hold even in the population, despite the defiers. So there are two reasons a test might come back reassuring in our examples. In World 2, the sample can miss a contradiction that’s there. In World 3, there’s no observable contradiction for the test to find. The null hypothesis is that **all the inequalities hold in the population**.
+
+## Packages to perform the Kitagawa and Mourifié–Wan tests 
+
+To perform the Kitagawa test in R, run `install.packages("ivcheck")` and use `iv_kitagawa(y, d, z)`. You can also find the R code Kitagawa provided in `Functions/fct_kitagawa.R` in the Farbmacher, Guber, and Klaassen replication files. See the following links: [`ivcheck` CRAN package](https://cran.r-project.org/package=ivcheck), [Charles Coverdale's repo](https://charlescoverdale.github.io/ivcheck/reference/iv_kitagawa.html), and [replication files from @farbmacher2022](https://doi.org/10.6084/m9.figshare.13207919.v2). 
+
+For the local-linear implementation of the Mourifié–Wan test in Stata, run `ssc install moremata` and `ssc install clrbound` in Stata. The authors' example scripts show how to build the two variables that go into `clrtest`. The R package `ivcheck` also offers `iv_mw()`. When you provide no covariates, it runs the package's Kitagawa procedure. See the following for more: [Stata replication files of @mourifie2017](https://www.dropbox.com/sh/bpwq8geudouzshv/AABixVZt_jBJu4BkiDYZ5YTxa?dl=0) and [Charles Coverdale's repo containing the R package `iv_mw`](https://charlescoverdale.github.io/ivcheck/reference/iv_mw.html). 
+
+## So, what should IV papers do in practice?
+
+Well, IV studies should tell us which effect they're targeting to estimate, map out the maintained assumptions, and **perform any applicable test of testable implications.** We used defiers to tell the story here, but a violation of another assumption, such as exclusion, can also produce an observable contradiction or not. 
+
+### Two quick pointers
+
+It's hard to come up with an exhaustive list of things to do, but based on this post, two starting points for finding checks that fit your IV study's design are as follows:
+
+- **If you have a binary instrument and a binary treatment, with the usual LATE interpretation**\
+  Implement the joint restriction tests we discussed, following @kitagawa2015 and @mourifie2017. 
+
+- **If you can only maintain the exclusion restriction and outcome independence, but with possible defiers**\
+  Consider restrictions in Kédagni and Mourifié [-@kedagni2020].
+
+> I would much rather have a researcher tell me which assumption worries them and show what can still be learned when they relax it. That's the [sensitivity and robustness island in Post 3](https://methodsmatter.substack.com/p/when-should-economists-make-causal). We basically treat the IV assumptions as though they are not all created equal. A low first-stage F-stat can put a paper in serious trouble, while a high F-stat seems to buy the other assumptions a free pass. **Harder-to-defend assumptions should not mean less scrutiny.**
+
+::: {.subscribe-callout}
+**More Methods Matter is on the way.** [Subscribe on Substack](https://methodsmatter.substack.com?utm_source=navbar&utm_medium=web) for the next messy business of applied research: from the pulpit to practice.
+:::
+
+## References
+
+::: {#refs}
+:::
