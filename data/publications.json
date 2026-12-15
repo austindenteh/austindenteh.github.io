@@ -15,6 +15,7 @@
           "abstract": "This paper examines the intergenerational effects of the Food Stamp Program (FSP) on fertility and marriage in the United States. Using the Panel Study of Income Dynamics, we leverage the initial roll-out of the Food Stamp Program in the 1960s and 1970s to examine the future family formation decisions of individuals born between 1955 and 1981. The results suggest that exposure to the program has different effects on fertility and marriage based on age and gender. For men, increased exposure to the program reduces fertility at older ages, particularly for those from disadvantaged backgrounds, with limited effects on marriage. Among women, we find no statistically significant effects of increased exposure to FSP on fertility and marriage. Our study builds on a growing literature that considers the intergenerational impacts of public policies that increase childhood economic resources.",
           "abstract_source": "https://doi.org/10.1007/s00148-026-01198-4",
           "links": [
+            {"label": "PDF", "url": "assets/papers/s00148-026-01198-4.pdf"},
             {"label": "DOI", "url": "https://doi.org/10.1007/s00148-026-01198-4"}
           ]
         },
@@ -30,6 +31,7 @@
           "abstract": "The Supplemental Nutrition Assistance Program (SNAP) benefits millions of eligible low-income Americans by increasing access to food, helping to reduce food insecurity. Previous studies have documented that the geographical variation in local food prices leads to significant differences in SNAP's purchasing power. This paper examines the impact of geographical variation in SNAP's purchasing power on the diet quality of food-at-home purchases using the Food-at-Home Monthly Area Prices and restricted-access Circana Consumer Network Household Data. Overall, we do not find a statistically significant effect of SNAP purchasing power on diet quality. Our study provides new evidence on how geographic variation in food costs relates to the diet quality of grocery purchases for adult SNAP recipients.",
           "abstract_source": "https://doi.org/10.1002/aepp.70125",
           "links": [
+            {"label": "PDF", "url": "assets/papers/aepp.70125.pdf"},
             {"label": "DOI", "url": "https://doi.org/10.1002/aepp.70125"}
           ]
         },

@@ -7,6 +7,7 @@
   <p class="pub-authors">Augustine Denteh and <a href="https://www.mathematica.org/staff/nicardo-mcinnis">Nicardo McInnis</a></p>
   <p class="pub-meta">2026 | <strong class="pub-journal">Journal of Population Economics</strong>, 39(3), Article 52</p>
   <div class="link-row"><button class="pill-link abstract-toggle" type="button" aria-expanded="false" aria-controls="abstract-1-1">Abstract</button>
+<a class="pill-link" href="assets/papers/s00148-026-01198-4.pdf">PDF</a>
 <a class="pill-link" href="https://doi.org/10.1007/s00148-026-01198-4">DOI</a></div>
 <div class="abstract-panel" id="abstract-1-1" hidden>
 <p><span class="abstract-label">Abstract.</span> This paper examines the intergenerational effects of the Food Stamp Program (FSP) on fertility and marriage in the United States. Using the Panel Study of Income Dynamics, we leverage the initial roll-out of the Food Stamp Program in the 1960s and 1970s to examine the future family formation decisions of individuals born between 1955 and 1981. The results suggest that exposure to the program has different effects on fertility and marriage based on age and gender. For men, increased exposure to the program reduces fertility at older ages, particularly for those from disadvantaged backgrounds, with limited effects on marriage. Among women, we find no statistically significant effects of increased exposure to FSP on fertility and marriage. Our study builds on a growing literature that considers the intergenerational impacts of public policies that increase childhood economic resources.</p>
@@ -18,6 +19,7 @@
   <p class="pub-authors"><a href="https://www.brookings.edu/people/farah-khan/">Farah Khan</a> and Augustine Denteh</p>
   <p class="pub-meta">2026 | <strong class="pub-journal">Applied Economic Perspectives and Policy</strong></p>
   <div class="link-row"><button class="pill-link abstract-toggle" type="button" aria-expanded="false" aria-controls="abstract-1-2">Abstract</button>
+<a class="pill-link" href="assets/papers/aepp.70125.pdf">PDF</a>
 <a class="pill-link" href="https://doi.org/10.1002/aepp.70125">DOI</a></div>
 <div class="abstract-panel" id="abstract-1-2" hidden>
 <p><span class="abstract-label">Abstract.</span> The Supplemental Nutrition Assistance Program (SNAP) benefits millions of eligible low-income Americans by increasing access to food, helping to reduce food insecurity. Previous studies have documented that the geographical variation in local food prices leads to significant differences in SNAP&#x27;s purchasing power. This paper examines the impact of geographical variation in SNAP&#x27;s purchasing power on the diet quality of food-at-home purchases using the Food-at-Home Monthly Area Prices and restricted-access Circana Consumer Network Household Data. Overall, we do not find a statistically significant effect of SNAP purchasing power on diet quality. Our study provides new evidence on how geographic variation in food costs relates to the diet quality of grocery purchases for adult SNAP recipients.</p>
