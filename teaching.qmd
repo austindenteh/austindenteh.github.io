@@ -4,6 +4,7 @@ title: "Teaching"
 
 ## Davidson College
 
+- ECO 205: Econometrics (scheduled for Spring 2027)
 - ECO 322: Health Economics
 - ECO 101: Introductory Economics
 
